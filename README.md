@@ -8,6 +8,7 @@
 - 三级优先级切换（普通 → 中等 → 紧急）
 - 全部 / 进行中 / 已完成 筛选
 - 记录最近一次如厕时间, 实时显示已过去时长
+- 上班/下班控制如厕计时显示, 上班时才可记录
 - 每日自动更换担当角色主题色（波奇 → 虹夏 → 凉 → 喜多）
 - 每日轮换「孤独摇滚」梗 / 名句
 - localStorage 持久化，数据保存在本地浏览器
@@ -115,6 +116,7 @@ scope: '/your-repo-name/',
 - 所有数据保存在浏览器 `localStorage`
 - Key：`bocchitodo:items`
 - 如厕计时 Key: `bocchitodo:last-toilet-at`
+- 工作状态 Key: `bocchitodo:work-status`
 - 不依赖任何后端服务
 - 清除浏览器数据会丢失待办记录
 

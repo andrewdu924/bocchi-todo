@@ -8,6 +8,7 @@ import StatusBar from './components/StatusBar'
 import ToiletTimer from './components/ToiletTimer'
 
 const STORE_KEY = 'bocchitodo:items'
+const WORK_STATUS_KEY = 'bocchitodo:work-status'
 const DB_NAME = 'bocchi-todo-db'
 const DB_VERSION = 1
 const DB_STORE_NAME = 'todos'
@@ -190,6 +191,14 @@ function loadTodos() {
   return []
 }
 
+function loadWorkStatus() {
+  try {
+    return localStorage.getItem(WORK_STATUS_KEY) === 'working'
+  } catch {
+    return false
+  }
+}
+
 async function loadTodosWithRecovery() {
   const fromLocal = loadTodos()
   if (fromLocal.length > 0) {
@@ -217,6 +226,7 @@ async function saveTodos(todos) {
 export default function App() {
   const [todos, setTodos] = useState([])
   const [filter, setFilter] = useState('all')
+  const [isWorking, setIsWorking] = useState(loadWorkStatus)
   const [removingIds, setRemovingIds] = useState(new Set())
   const [dailyQuote, setDailyQuote] = useState(getRandomQuote())
   const dailyTheme = useMemo(() => getDailyTheme(), [])
@@ -249,6 +259,18 @@ export default function App() {
       ...prev,
     ])
     setDailyQuote(getRandomQuote())
+  }, [])
+
+  const toggleWorkStatus = useCallback(() => {
+    setIsWorking((prev) => {
+      const next = !prev
+      try {
+        localStorage.setItem(WORK_STATUS_KEY, next ? 'working' : 'off')
+      } catch {
+        /* localStorage 不可用时仍保留当前页面状态 */
+      }
+      return next
+    })
   }, [])
 
   const toggleTodo = useCallback((id) => {
@@ -290,10 +312,14 @@ export default function App() {
   return (
     <>
       <div className="app">
-        <Header dailyTheme={dailyTheme} />
+        <Header
+          dailyTheme={dailyTheme}
+          isWorking={isWorking}
+          onToggleWorking={toggleWorkStatus}
+        />
         <BandStripe />
         <TodoInput onAdd={addTodo} />
-        <ToiletTimer />
+        {isWorking && <ToiletTimer />}
         <FilterTabs active={filter} counts={counts} onChange={setFilter} />
 
         {filtered.length > 0 ? (
