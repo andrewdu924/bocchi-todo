@@ -5,6 +5,7 @@ import TodoInput from './components/TodoInput'
 import FilterTabs from './components/FilterTabs'
 import EmptyState from './components/EmptyState'
 import StatusBar from './components/StatusBar'
+import ToiletTimer from './components/ToiletTimer'
 
 const STORE_KEY = 'bocchitodo:items'
 const DB_NAME = 'bocchi-todo-db'
@@ -292,6 +293,7 @@ export default function App() {
         <Header dailyTheme={dailyTheme} />
         <BandStripe />
         <TodoInput onAdd={addTodo} />
+        <ToiletTimer />
         <FilterTabs active={filter} counts={counts} onChange={setFilter} />
 
         {filtered.length > 0 ? (

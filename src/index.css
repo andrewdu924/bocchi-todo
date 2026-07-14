@@ -239,6 +239,59 @@ html, body {
 .add-btn:hover { opacity: 0.85; }
 .add-btn:active { transform: scale(0.95); }
 
+/* --- 如厕计时 --- */
+.toilet-timer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+  padding: 14px 16px;
+  background: var(--surface);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
+}
+.toilet-timer-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.toilet-timer-label {
+  font: 12px/1.2 var(--font-body);
+  color: var(--muted);
+}
+.toilet-timer-value {
+  margin-top: 3px;
+  color: var(--fg);
+  font: 600 24px/1.2 var(--font-mono);
+  letter-spacing: 0.04em;
+}
+.toilet-timer-meta {
+  margin-top: 4px;
+  overflow: hidden;
+  color: var(--muted);
+  font: 11px/1.2 var(--font-mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.toilet-timer-button {
+  flex-shrink: 0;
+  padding: 9px 13px;
+  background: var(--accent-dim);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
+  color: var(--accent);
+  font: 600 12px/1.2 var(--font-body);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, transform 0.1s;
+}
+.toilet-timer-button:hover {
+  background: var(--accent);
+  color: #fff;
+}
+.toilet-timer-button:active { transform: scale(0.97); }
+
 /* --- 筛选栏 --- */
 .filters {
   display: flex;
@@ -481,6 +534,8 @@ html, body {
   .input-row { gap: 6px; }
   .priority-btn { width: 40px; }
   .add-btn { width: 40px; }
+  .toilet-timer { align-items: stretch; flex-direction: column; gap: 12px; }
+  .toilet-timer-button { width: 100%; }
   .todo-item { padding: 10px 12px; gap: 10px; }
   .status-bar { gap: 10px; font-size: 10px; }
 }
