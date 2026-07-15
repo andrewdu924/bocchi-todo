@@ -2,10 +2,11 @@ import { useEffect, useState } from 'react'
 
 const STORAGE_KEY = 'bocchitodo:last-toilet-at'
 
-function loadLastToiletAt() {
+function loadLastToiletAt(workStartedAt) {
+  if (!workStartedAt) return null
   try {
     const saved = Number(localStorage.getItem(STORAGE_KEY))
-    return Number.isFinite(saved) && saved > 0 ? saved : null
+    return Number.isFinite(saved) && saved > 0 && saved >= workStartedAt ? saved : null
   } catch {
     return null
   }
@@ -33,8 +34,8 @@ function formatRecordedAt(timestamp) {
   return `${date.getMonth() + 1}/${date.getDate()} ${hours}:${minutes}`
 }
 
-export default function ToiletTimer() {
-  const [lastToiletAt, setLastToiletAt] = useState(loadLastToiletAt)
+export default function ToiletTimer({ workStartedAt }) {
+  const [lastToiletAt, setLastToiletAt] = useState(() => loadLastToiletAt(workStartedAt))
   const [now, setNow] = useState(() => Date.now())
   const [feedback, setFeedback] = useState('')
 
@@ -69,7 +70,7 @@ export default function ToiletTimer() {
   return (
     <section className="toilet-timer" aria-label="如厕计时">
       <div className="toilet-timer-copy">
-        <span className="toilet-timer-label">距上次上厕所</span>
+        <span className="toilet-timer-label">距上次入厕</span>
         <strong className={`toilet-timer-value${hasRecord ? '' : ' is-empty'}`}>
           {hasRecord ? formatElapsed(elapsed) : '尚未记录'}
         </strong>
@@ -83,7 +84,7 @@ export default function ToiletTimer() {
         type="button"
         onClick={recordToilet}
       >
-        {hasRecord ? '再次记录' : '记录第一次'}
+        记录现在
       </button>
     </section>
   )

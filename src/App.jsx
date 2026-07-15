@@ -5,7 +5,7 @@ import TodoInput from './components/TodoInput'
 import FilterTabs from './components/FilterTabs'
 import EmptyState from './components/EmptyState'
 import StatusBar from './components/StatusBar'
-import ToiletTimer from './components/ToiletTimer'
+import WorkSessionPanel from './components/WorkSessionPanel'
 
 const STORE_KEY = 'bocchitodo:items'
 const WORK_STATUS_KEY = 'bocchitodo:work-status'
@@ -237,9 +237,10 @@ export default function App() {
   const [todos, setTodos] = useState([])
   const [filter, setFilter] = useState('all')
   const [isWorking, setIsWorking] = useState(loadWorkStatus)
-  const [workStartedAt, setWorkStartedAt] = useState(() => (
-    loadWorkStatus() ? loadWorkStartedAt() : null
-  ))
+  const [workStartedAt, setWorkStartedAt] = useState(() => {
+    if (!loadWorkStatus()) return null
+    return loadWorkStartedAt() || Date.now()
+  })
   const [removingIds, setRemovingIds] = useState(new Set())
   const [deleteUndo, setDeleteUndo] = useState(null)
   const [dailyQuote, setDailyQuote] = useState(getRandomQuote())
@@ -372,13 +373,14 @@ export default function App() {
       <div className="app">
         <Header
           dailyTheme={dailyTheme}
+        />
+        <WorkSessionPanel
           isWorking={isWorking}
           workStartedAt={workStartedAt}
           onToggleWorking={toggleWorkStatus}
         />
         <BandStripe />
         <TodoInput onAdd={addTodo} />
-        {isWorking && <ToiletTimer />}
         <FilterTabs active={filter} counts={counts} onChange={setFilter} />
 
         {filtered.length > 0 ? (
