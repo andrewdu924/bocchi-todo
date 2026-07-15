@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from 'react'
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import Header from './components/Header'
 import BandStripe from './components/BandStripe'
 import TodoInput from './components/TodoInput'
@@ -9,6 +9,7 @@ import ToiletTimer from './components/ToiletTimer'
 
 const STORE_KEY = 'bocchitodo:items'
 const WORK_STATUS_KEY = 'bocchitodo:work-status'
+const WORK_STARTED_AT_KEY = 'bocchitodo:work-started-at'
 const DB_NAME = 'bocchi-todo-db'
 const DB_VERSION = 1
 const DB_STORE_NAME = 'todos'
@@ -199,6 +200,15 @@ function loadWorkStatus() {
   }
 }
 
+function loadWorkStartedAt() {
+  try {
+    const saved = Number(localStorage.getItem(WORK_STARTED_AT_KEY))
+    return Number.isFinite(saved) && saved > 0 ? saved : null
+  } catch {
+    return null
+  }
+}
+
 async function loadTodosWithRecovery() {
   const fromLocal = loadTodos()
   if (fromLocal.length > 0) {
@@ -227,8 +237,13 @@ export default function App() {
   const [todos, setTodos] = useState([])
   const [filter, setFilter] = useState('all')
   const [isWorking, setIsWorking] = useState(loadWorkStatus)
+  const [workStartedAt, setWorkStartedAt] = useState(() => (
+    loadWorkStatus() ? loadWorkStartedAt() : null
+  ))
   const [removingIds, setRemovingIds] = useState(new Set())
+  const [deleteUndo, setDeleteUndo] = useState(null)
   const [dailyQuote, setDailyQuote] = useState(getRandomQuote())
+  const deleteUndoTimerRef = useRef(null)
   const dailyTheme = useMemo(() => getDailyTheme(), [])
 
   useEffect(() => {
@@ -253,6 +268,12 @@ export default function App() {
     return () => clearTimeout(timer)
   }, [])
 
+  useEffect(() => () => {
+    if (deleteUndoTimerRef.current) {
+      window.clearTimeout(deleteUndoTimerRef.current)
+    }
+  }, [])
+
   const addTodo = useCallback((text, priority) => {
     setTodos((prev) => [
       { id: genId(), text, done: false, priority, ts: Date.now() },
@@ -264,8 +285,15 @@ export default function App() {
   const toggleWorkStatus = useCallback(() => {
     setIsWorking((prev) => {
       const next = !prev
+      const startedAt = next ? Date.now() : null
+      setWorkStartedAt(startedAt)
       try {
         localStorage.setItem(WORK_STATUS_KEY, next ? 'working' : 'off')
+        if (startedAt) {
+          localStorage.setItem(WORK_STARTED_AT_KEY, String(startedAt))
+        } else {
+          localStorage.removeItem(WORK_STARTED_AT_KEY)
+        }
       } catch {
         /* localStorage 不可用时仍保留当前页面状态 */
       }
@@ -280,6 +308,10 @@ export default function App() {
   }, [])
 
   const removeTodo = useCallback((id) => {
+    const todo = todos.find((item) => item.id === id)
+    const index = todos.findIndex((item) => item.id === id)
+    if (!todo || index < 0) return
+
     setRemovingIds((prev) => new Set(prev).add(id))
     setTimeout(() => {
       setTodos((prev) => prev.filter((t) => t.id !== id))
@@ -288,7 +320,33 @@ export default function App() {
         next.delete(id)
         return next
       })
+      setDeleteUndo({ todo, index })
+      if (deleteUndoTimerRef.current) {
+        window.clearTimeout(deleteUndoTimerRef.current)
+      }
+      deleteUndoTimerRef.current = window.setTimeout(() => {
+        setDeleteUndo(null)
+      }, 5000)
     }, 200)
+  }, [todos])
+
+  const undoDelete = useCallback(() => {
+    if (!deleteUndo) return
+
+    setTodos((prev) => {
+      if (prev.some((todo) => todo.id === deleteUndo.todo.id)) return prev
+      const next = [...prev]
+      next.splice(Math.min(deleteUndo.index, next.length), 0, deleteUndo.todo)
+      return next
+    })
+    setDeleteUndo(null)
+    if (deleteUndoTimerRef.current) {
+      window.clearTimeout(deleteUndoTimerRef.current)
+    }
+  }, [deleteUndo])
+
+  const focusTodoInput = useCallback(() => {
+    document.getElementById('todo-input')?.focus()
   }, [])
 
   const totalCount = todos.length
@@ -315,6 +373,7 @@ export default function App() {
         <Header
           dailyTheme={dailyTheme}
           isWorking={isWorking}
+          workStartedAt={workStartedAt}
           onToggleWorking={toggleWorkStatus}
         />
         <BandStripe />
@@ -355,7 +414,11 @@ export default function App() {
             ))}
           </ul>
         ) : (
-          <EmptyState filter={filter} totalCount={totalCount} />
+          <EmptyState
+            filter={filter}
+            totalCount={totalCount}
+            onAddTask={focusTodoInput}
+          />
         )}
 
         <div className="daily-quote">
@@ -364,6 +427,12 @@ export default function App() {
         </div>
       </div>
       <StatusBar total={totalCount} pending={activeCount} done={doneCount} />
+      {deleteUndo && (
+        <div className="undo-toast" role="status" aria-live="polite">
+          <span>任务已删除</span>
+          <button type="button" onClick={undoDelete}>撤销</button>
+        </div>
+      )}
     </>
   )
 }

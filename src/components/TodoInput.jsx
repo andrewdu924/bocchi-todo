@@ -48,17 +48,21 @@ export default function TodoInput({ onAdd }) {
         </div>
         <button
           className="priority-btn"
+          type="button"
           data-level={priority}
           title="切换优先级"
           aria-label={`优先级: ${PRIORITY_LABELS[priority]}`}
           onClick={cyclePriority}
         >
-          !
+          <span aria-hidden="true">!</span>
+          <span className="priority-label">{PRIORITY_LABELS[priority]}</span>
         </button>
         <button
           className="add-btn"
+          type="button"
           title="添加任务"
           aria-label="添加任务"
+          disabled={!text.trim()}
           onClick={handleAdd}
         >
           +

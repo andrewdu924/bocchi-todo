@@ -2,7 +2,8 @@
   --bg:      #fbf6fb;
   --surface: rgba(255,255,255,0.88);
   --fg:      #302942;
-  --muted:   #756c87;
+  --muted:   #5f566f;
+  --subtle:  #746b82;
   --border:  rgba(81,59,111,0.12);
   --lavender: #a992d8;
   --sky:      #82c8dd;
@@ -66,7 +67,7 @@ body::before {
   mask-image: linear-gradient(to bottom, rgba(0,0,0,0.7), transparent 72%);
 }
 body::after {
-  content: '✦  ♫  ✧  ♫  ✦';
+  content: '';
   position: fixed;
   right: 18px;
   bottom: 74px;
@@ -105,7 +106,9 @@ body::after {
   backdrop-filter: blur(14px);
 }
 .header::before {
-  content: '✦ BOCCHI LIVE HOUSE / DAILY PLANNER';
+  content: '';
+}
+.header-kicker {
   position: absolute;
   top: 9px;
   left: 20px;
@@ -115,7 +118,7 @@ body::after {
   opacity: 0.72;
 }
 .header::after {
-  content: '♪';
+  content: '';
   position: absolute;
   right: 26px;
   top: -12px;
@@ -193,7 +196,7 @@ body::after {
 
 .date-badge {
   font: 12px/1 var(--font-mono);
-  color: var(--muted);
+  color: var(--subtle);
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -217,18 +220,24 @@ body::after {
 .work-control {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 3px 4px 3px 7px;
-  border: 1px solid rgba(169,146,216,0.24);
-  border-radius: 999px;
-  background: rgba(255,255,255,0.66);
+  gap: 10px;
+  padding: 6px 7px 6px 10px;
+  border: 1px solid rgba(169,146,216,0.38);
+  border-radius: 14px;
+  background: rgba(255,255,255,0.82);
+  box-shadow: 0 4px 12px rgba(112,71,123,0.08);
+}
+.work-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
 }
 .work-state {
   display: inline-flex;
   align-items: center;
   gap: 5px;
   color: var(--muted);
-  font: 11px/1 var(--font-mono);
+  font: 600 12px/1 var(--font-mono);
   white-space: nowrap;
 }
 .work-dot {
@@ -248,12 +257,13 @@ body::after {
   50% { box-shadow: 0 0 0 5px rgba(85,180,123,0.04); }
 }
 .work-toggle-button {
-  padding: 5px 10px;
+  min-height: 32px;
+  padding: 7px 12px;
   border: 1px solid var(--accent);
   border-radius: 999px;
   background: var(--accent-dim);
   color: var(--accent);
-  font: 600 11px/1 var(--font-body);
+  font: 700 12px/1 var(--font-body);
   cursor: pointer;
   transition: background 0.15s, color 0.15s, transform 0.1s;
 }
@@ -271,6 +281,12 @@ body::after {
   background: var(--kita-red);
   color: #fff;
 }
+.work-duration {
+  color: var(--subtle);
+  font: 10px/1 var(--font-mono);
+  white-space: nowrap;
+}
+.work-control.working .work-duration { color: var(--success); }
 
 /* --- 角色色带 --- */
 .band-stripe {
@@ -336,19 +352,23 @@ body::after {
 .input-shell input::placeholder { color: var(--muted); }
 
 .priority-btn {
-  width: 44px;
+  width: 70px;
   background: var(--surface);
   box-shadow: var(--shadow-card);
   border: 1px solid rgba(169,146,216,0.12);
   border-radius: 14px;
   color: var(--muted);
-  font: 600 16px/1 var(--font-mono);
+  font: 600 12px/1 var(--font-body);
   cursor: pointer;
   display: grid;
   place-items: center;
   transition: all 0.15s;
   flex-shrink: 0;
 }
+.priority-btn > span:first-child {
+  font: 700 15px/1 var(--font-mono);
+}
+.priority-label { margin-left: 2px; }
 .priority-btn:hover {
   color: var(--accent);
   border-color: var(--accent);
@@ -380,6 +400,13 @@ body::after {
 }
 .add-btn:hover { opacity: 0.92; box-shadow: 0 10px 18px rgba(201,80,94,0.3); }
 .add-btn:active { transform: scale(0.95); }
+.add-btn:disabled {
+  background: var(--subtle);
+  opacity: 0.42;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+.add-btn:disabled:hover { opacity: 0.42; box-shadow: none; }
 
 /* --- 如厕计时 --- */
 .toilet-timer {
@@ -423,6 +450,10 @@ body::after {
   letter-spacing: 0.04em;
   text-shadow: 0 2px 0 rgba(255,255,255,0.9);
 }
+.toilet-timer-value.is-empty {
+  font-size: 20px;
+  letter-spacing: 0;
+}
 .toilet-timer-meta {
   margin-top: 4px;
   overflow: hidden;
@@ -433,6 +464,7 @@ body::after {
 }
 .toilet-timer-button {
   flex-shrink: 0;
+  min-height: 40px;
   padding: 9px 13px;
   background: rgba(255,255,255,0.72);
   border: 1px solid var(--accent);
@@ -610,13 +642,15 @@ body::after {
   background: var(--kita-dim);
   color: var(--kita-red);
 }
+.todo-delete:focus-visible,
+.todo-item:focus-within .todo-delete { opacity: 1; }
 .todo-delete svg { width: 14px; height: 14px; }
 
 /* --- 空状态 --- */
 .empty-state {
   text-align: center;
-  padding: 48px 20px;
-  border: 1px dashed rgba(169,146,216,0.35);
+  padding: 32px 20px;
+  border: 1px dashed rgba(115,86,145,0.42);
   border-radius: 18px;
   background: rgba(255,255,255,0.46);
   color: var(--muted);
@@ -624,12 +658,71 @@ body::after {
 .empty-ascii {
   font: 12px/1.3 var(--font-mono);
   color: var(--accent);
-  opacity: 0.4;
+  opacity: 0.62;
   white-space: pre;
   margin-bottom: 14px;
 }
 .empty-text {
   font: 14px/1.5 var(--font-body);
+  color: var(--muted);
+}
+.empty-action {
+  margin-top: 14px;
+  min-height: 38px;
+  padding: 8px 14px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: var(--accent-dim);
+  color: var(--accent);
+  font: 600 12px/1.2 var(--font-body);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, transform 0.1s;
+}
+.empty-action:hover {
+  background: var(--accent);
+  color: #fff;
+}
+.empty-action:active { transform: scale(0.97); }
+
+/* --- 操作反馈 --- */
+.toilet-timer-feedback {
+  margin-top: 5px;
+  color: var(--success);
+  font: 600 11px/1.2 var(--font-body);
+}
+.undo-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(62px + env(safe-area-inset-bottom, 0px));
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 42px;
+  padding: 8px 10px 8px 14px;
+  border: 1px solid rgba(169,146,216,0.34);
+  border-radius: 999px;
+  background: rgba(48,41,66,0.94);
+  color: #fff;
+  box-shadow: 0 10px 28px rgba(42,36,48,0.22);
+  font: 12px/1.2 var(--font-body);
+  transform: translateX(-50%);
+  animation: toastIn 0.18s ease-out;
+}
+.undo-toast button {
+  min-height: 30px;
+  padding: 5px 10px;
+  border: 1px solid rgba(255,255,255,0.62);
+  border-radius: 999px;
+  background: transparent;
+  color: #fff;
+  font: 600 12px/1 var(--font-body);
+  cursor: pointer;
+}
+.undo-toast button:hover { background: rgba(255,255,255,0.16); }
+@keyframes toastIn {
+  from { opacity: 0; transform: translate(-50%, 8px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
 }
 
 /* --- 底部状态栏 --- */
@@ -696,7 +789,7 @@ body::after {
 @media (max-width: 480px) {
   .app { padding: 20px 16px 80px; }
   .header { align-items: flex-start; padding: 18px 14px 14px; }
-  .header::before { left: 14px; font-size: 8px; }
+  .header-kicker { left: 14px; font-size: 8px; }
   .header-left { padding-top: 6px; }
   .app-title { font-size: 24px; }
   .ascii-guitar { font-size: 9px; }
@@ -722,10 +815,11 @@ body::after {
   .ascii-guitar { display: none; }
   .header { align-items: center; flex-direction: column; }
   .header-left { align-self: stretch; }
-  .header::before { font-size: 7px; }
+  .header-kicker { font-size: 7px; }
   .character-img { width: 44px; height: 44px; }
   .input-row { gap: 6px; }
   .priority-btn { width: 40px; }
+  .priority-label { display: none; }
   .add-btn { width: 42px; }
   .toilet-timer { align-items: stretch; flex-direction: column; gap: 12px; }
   .toilet-timer-button { width: 100%; }

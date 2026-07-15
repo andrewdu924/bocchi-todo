@@ -4,7 +4,7 @@ const EMPTY_MESSAGES = {
   noDone: '还没有完成的任务呢',
 }
 
-export default function EmptyState({ filter, totalCount }) {
+export default function EmptyState({ filter, totalCount, onAddTask }) {
   let message = EMPTY_MESSAGES.noTodos
   if (totalCount > 0 && filter === 'active') message = EMPTY_MESSAGES.allDone
   else if (totalCount > 0 && filter === 'done') message = EMPTY_MESSAGES.noDone
@@ -20,6 +20,9 @@ export default function EmptyState({ filter, totalCount }) {
  bocchi in a box`}
       </div>
       <p className="empty-text">{message}</p>
+      <button className="empty-action" type="button" onClick={onAddTask}>
+        新增第一项任务
+      </button>
     </div>
   )
 }
