@@ -36,6 +36,7 @@ function formatRecordedAt(timestamp) {
 export default function ToiletTimer() {
   const [lastToiletAt, setLastToiletAt] = useState(loadLastToiletAt)
   const [now, setNow] = useState(() => Date.now())
+  const [feedback, setFeedback] = useState('')
 
   useEffect(() => {
     if (lastToiletAt === null) return undefined
@@ -44,10 +45,17 @@ export default function ToiletTimer() {
     return () => window.clearInterval(timer)
   }, [lastToiletAt])
 
+  useEffect(() => {
+    if (!feedback) return undefined
+    const timer = window.setTimeout(() => setFeedback(''), 2400)
+    return () => window.clearTimeout(timer)
+  }, [feedback])
+
   const recordToilet = () => {
     const recordedAt = Date.now()
     setLastToiletAt(recordedAt)
     setNow(recordedAt)
+    setFeedback('已记录, 现在开始重新计时')
     try {
       localStorage.setItem(STORAGE_KEY, String(recordedAt))
     } catch {
@@ -62,19 +70,20 @@ export default function ToiletTimer() {
     <section className="toilet-timer" aria-label="如厕计时">
       <div className="toilet-timer-copy">
         <span className="toilet-timer-label">距上次上厕所</span>
-        <strong className="toilet-timer-value">
-          {hasRecord ? formatElapsed(elapsed) : '--:--:--'}
+        <strong className={`toilet-timer-value${hasRecord ? '' : ' is-empty'}`}>
+          {hasRecord ? formatElapsed(elapsed) : '尚未记录'}
         </strong>
         <span className="toilet-timer-meta">
-          {hasRecord ? `上次记录于 ${formatRecordedAt(lastToiletAt)}` : '点击按钮开始记录'}
+          {hasRecord ? `上次记录于 ${formatRecordedAt(lastToiletAt)}` : '记录后开始计时'}
         </span>
+        {feedback && <span className="toilet-timer-feedback" role="status" aria-live="polite">{feedback}</span>}
       </div>
       <button
         className="toilet-timer-button"
         type="button"
         onClick={recordToilet}
       >
-        {hasRecord ? '再次记录' : '记录如厕'}
+        {hasRecord ? '再次记录' : '记录第一次'}
       </button>
     </section>
   )
