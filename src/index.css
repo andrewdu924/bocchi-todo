@@ -93,7 +93,7 @@ body::after {
 .header {
   position: relative;
   overflow: hidden;
-  margin-bottom: 22px;
+  margin-bottom: 14px;
   padding: 20px;
   display: flex;
   justify-content: space-between;
@@ -217,20 +217,33 @@ body::after {
   border-radius: 999px;
   letter-spacing: 0.02em;
 }
-.work-control {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 6px 7px 6px 10px;
-  border: 1px solid rgba(169,146,216,0.38);
-  border-radius: 14px;
-  background: rgba(255,255,255,0.82);
-  box-shadow: 0 4px 12px rgba(112,71,123,0.08);
+/* --- 工作与入厕状态面板 --- */
+.work-session-panel {
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 18px;
+  padding: 16px;
+  border: 1px solid rgba(169,146,216,0.30);
+  border-left: 5px solid var(--subtle);
+  border-radius: var(--radius);
+  background: rgba(255,255,255,0.72);
+  box-shadow: var(--shadow-card);
 }
-.work-info {
+.work-session-panel.working {
+  border-left-color: var(--accent);
+  background: linear-gradient(135deg, rgba(255,255,255,0.94), var(--accent-dim));
+}
+.work-session-top {
   display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.work-session-info {
+  display: flex;
+  min-width: 0;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
 }
 .work-state {
   display: inline-flex;
@@ -247,8 +260,8 @@ body::after {
   background: var(--muted);
   box-shadow: 0 0 0 3px rgba(117,108,135,0.1);
 }
-.work-control.working .work-state { color: var(--success); }
-.work-control.working .work-dot {
+.work-session-panel.working .work-state { color: var(--success); }
+.work-session-panel.working .work-dot {
   background: #55b47b;
   box-shadow: 0 0 0 3px rgba(85,180,123,0.14);
   animation: workPulse 1.6s ease-in-out infinite;
@@ -257,7 +270,7 @@ body::after {
   50% { box-shadow: 0 0 0 5px rgba(85,180,123,0.04); }
 }
 .work-toggle-button {
-  min-height: 32px;
+  min-height: 40px;
   padding: 7px 12px;
   border: 1px solid var(--accent);
   border-radius: 999px;
@@ -272,7 +285,7 @@ body::after {
   color: #fff;
 }
 .work-toggle-button:active { transform: scale(0.96); }
-.work-control.working .work-toggle-button {
+.work-session-panel.working .work-toggle-button {
   border-color: var(--kita-red);
   background: var(--kita-dim);
   color: var(--kita-red);
@@ -286,7 +299,34 @@ body::after {
   font: 10px/1 var(--font-mono);
   white-space: nowrap;
 }
-.work-control.working .work-duration { color: var(--success); }
+.work-session-panel.working .work-duration { color: var(--success); }
+.work-session-placeholder {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px dashed rgba(115,86,145,0.30);
+  color: var(--muted);
+  font: 12px/1.4 var(--font-body);
+}
+.work-session-hint {
+  color: var(--subtle);
+  font: 11px/1.4 var(--font-mono);
+}
+.work-session-panel .toilet-timer {
+  margin: 14px 0 0;
+  padding: 14px 0 0;
+  border: 0;
+  border-top: 1px dashed rgba(115,86,145,0.34);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.work-session-panel .toilet-timer::before {
+  right: 0;
+  top: 12px;
+}
 
 /* --- 角色色带 --- */
 .band-stripe {
@@ -793,6 +833,9 @@ body::after {
   .header-left { padding-top: 6px; }
   .app-title { font-size: 24px; }
   .ascii-guitar { font-size: 9px; }
+  .work-session-panel { padding: 14px; }
+  .work-session-top { align-items: flex-start; }
+  .work-session-placeholder { margin-top: 12px; padding-top: 12px; }
   .character-avatars { gap: 1px; padding: 3px; }
   .character-img { width: 40px; height: 40px; border-width: 2px; }
   .todo-delete { opacity: 0.6; }
@@ -821,6 +864,8 @@ body::after {
   .priority-btn { width: 40px; }
   .priority-label { display: none; }
   .add-btn { width: 42px; }
+  .work-session-top { flex-direction: column; }
+  .work-toggle-button { width: 100%; }
   .toilet-timer { align-items: stretch; flex-direction: column; gap: 12px; }
   .toilet-timer-button { width: 100%; }
   .todo-item { padding: 10px 12px; gap: 10px; }
